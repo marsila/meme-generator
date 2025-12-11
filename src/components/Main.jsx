@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 export default function Main() {
 const [meme, setMeme] = useState({ 
@@ -7,13 +7,29 @@ const [meme, setMeme] = useState({
     bottomText:'Walk into Mordor'
 })
 
+const [memesArray, setMemesArray] = useState([]);
+
 const handleInputChange = (e) =>{
     const {value, name} = e.currentTarget;
     setMeme(prevMeme => ({
         ...prevMeme, 
         [name] : value
+    }))       
+}
+
+useEffect(()=> {
+    fetch('https://api.imgflip.com/get_memes')
+    .then(res=> res.json())
+    .then(data => setMemesArray(data.data.memes))
+},[])
+
+const getNewMeme = () => {
+    let i = Math.floor(Math.random()*101);
+    console.log(i);
+    setMeme(prevMeme => ({
+        ...prevMeme,
+        imgURL:memesArray[i].url
     }))
-    
     
 }
 
@@ -39,7 +55,7 @@ const handleInputChange = (e) =>{
                         onChange={handleInputChange}
                     />
                 </label>
-                <button>Get a new meme image 🖼</button>
+                <button onClick={getNewMeme}>Get a new meme image 🖼</button>
             </div>
             <div className="meme">
                 <img src={meme.imgURL} />
